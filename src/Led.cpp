@@ -1,63 +1,57 @@
-// Led.cpp - LED Driver Implementation
-// Implements LED control functionality
+// Led.cpp - LED driver implementation.
+//
+// MCAL layer: the only file allowed to call Arduino GPIO functions for LEDs.
+// The application-level functions (ledInit, ledSetState) build on the
+// generic pin-level primitives and carry the alert-state logic.
 
 #include "Led.h"
 #include <Arduino.h>
 
-// Internal state - stores the pin number set during initialization
-static int ledPin = -1;
+// ---- Application-level alert LED control -----------------------------------
 
-// Initialize LED module with specified pin
-// Stores pin number and configures it as OUTPUT with initial state OFF
-// Parameters:
-//   pin - Arduino pin number to use for LED
+void ledInit(void) {
+    ledModuleInit(LED_PIN_RED);
+    ledModuleInit(LED_PIN_GREEN);
+    ledSetState(ALERT_NORMAL);   // start: green on, red off
+}
+
+void ledSetState(AlertState_t state) {
+    if (state == ALERT_HIGH) {
+        ledModuleOn(LED_PIN_RED);
+        ledModuleOff(LED_PIN_GREEN);
+    } else {
+        ledModuleOff(LED_PIN_RED);
+        ledModuleOn(LED_PIN_GREEN);
+    }
+}
+
+// ---- Generic low-level pin control -----------------------------------------
+
 void ledModuleInit(int pin) {
-  ledPin = pin;
-  pinMode(ledPin, OUTPUT);
-  digitalWrite(ledPin, LOW);
-  
-  Serial.println("[LED] Initialized");
+    pinMode(pin, OUTPUT);
+    digitalWrite(pin, LOW);
 }
 
-// Turn LED on
-// Sets LED pin to HIGH state
-void ledModuleOn() {
-  digitalWrite(ledPin, HIGH);
-  Serial.println("[LED] ON");
+void ledModuleOn(int pin) {
+    digitalWrite(pin, HIGH);
 }
 
-// Turn LED off
-// Sets LED pin to LOW state
-void ledModuleOff() {
-  digitalWrite(ledPin, LOW);
-  Serial.println("[LED] OFF");
+void ledModuleOff(int pin) {
+    digitalWrite(pin, LOW);
 }
 
-// Toggle LED state
-// Reads current state and inverts it
-// Critical sequence: read current state -> invert -> write new state
-void ledModuleToggle() {
-  int currentState = digitalRead(ledPin);
-  digitalWrite(ledPin, !currentState);
-  
-  Serial.print("[LED] ");
-  Serial.println(digitalRead(ledPin) == HIGH ? "ON" : "OFF");
+void ledModuleToggle(int pin) {
+    digitalWrite(pin, !digitalRead(pin));
 }
 
-// Get current LED state
-// Reads the digital value from LED pin
-int ledModuleGetState() {
-  return digitalRead(ledPin);
+int ledModuleGetState(int pin) {
+    return digitalRead(pin);
 }
 
-// Check if LED is on
-// Returns true when LED pin is HIGH
-bool ledModuleIsOn() {
-  return (digitalRead(ledPin) == HIGH);
+bool ledModuleIsOn(int pin) {
+    return (digitalRead(pin) == HIGH);
 }
 
-// Check if LED is off
-// Returns true when LED pin is LOW
-bool ledModuleIsOff() {
-  return (digitalRead(ledPin) == LOW);
+bool ledModuleIsOff(int pin) {
+    return (digitalRead(pin) == LOW);
 }
